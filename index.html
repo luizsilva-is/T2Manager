@@ -128,6 +128,8 @@ body.ed #gt{right:404px}#p-hd{cursor:move;touch-action:none;user-select:none;mar
 .tpg{display:flex;flex-wrap:wrap;gap:8px}.tpg .tgb{margin:0;height:28px;box-sizing:border-box;display:inline-flex;align-items:center;line-height:1}
 #cst{display:none!important}
 .nm small{display:block;margin-top:2px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) brightness(1.8);opacity:.95;cursor:pointer}}
+:root[data-theme="dark"] input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) brightness(1.8);opacity:.95;cursor:pointer}
 .card.drop{outline:3px solid var(--accent);outline-offset:3px}#zc{position:fixed;z-index:21;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:6px 8px}#zc input[type=range]{width:110px;accent-color:var(--accent)}#zc .zv{font-size:12px;color:var(--mute);min-width:38px;text-align:right}#zc .btn{padding:4px 9px}.hint{max-width:calc(100% - 420px)}.pd.onl{position:relative}.pd.onl::after{content:"";position:absolute;right:-3px;bottom:-3px;width:10px;height:10px;border-radius:50%;background:#2e9d5f;border:2px solid var(--card)}
 .ped{display:inline-flex;gap:4px;align-items:center}
 #nd{position:fixed;z-index:60;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;padding:16px}#nd input[type=text],#nd textarea,#nd select{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:6px 8px}#nd textarea{min-height:70px;resize:vertical}
@@ -416,6 +418,7 @@ function dateChips(c){
 }
 function derive(c){var g=groupInfo(c.id);return{start:g.s,due:g.f,status:(g.tasks.length&&g.done===g.tasks.length)?'done':'doing'}}
 function dur(c){return c.start&&c.due&&c.due>=c.start?(ymd(c.due)-ymd(c.start))/86400000+1:0}
+function ownTasks(id){var seen={},q=[id],out=[];seen[id]=1;while(q.length){var x=q.pop();S.edges.forEach(function(e){var o=e.a===x?e.b:(e.b===x?e.a:null);var oc=o&&get(o);if(oc&&!seen[o]&&!oc.main){seen[o]=1;out.push(oc);q.push(o)}})}return out}
 function groupInfo(id){
   var seen={},q=[id],ids=[];seen[id]=1;
   while(q.length){var x=q.pop();S.edges.forEach(function(e){var o=e.a===x?e.b:(e.b===x?e.a:null);if(o&&!seen[o]&&get(o)){seen[o]=1;ids.push(o);q.push(o)}})}
@@ -764,7 +767,7 @@ function renderCards(){ensureCodes();syncInherit();syncMainSt();
     el.dataset.id=c.id;
     if(c.main&&(c.appr||(S.lanes||[]).length)&&cmAll().some(function(x){var a=cmApp(x);return a&&a.id===c.id}))el.style.paddingBottom='50px';
     if(!c.main&&(c.status==='done'||c.status==='approved'))el.classList.add('mini');
-    var hit0=function(c){return (!q||((c.title||'')+' '+(c.code||'')+' '+(c.oldCodes||[]).join(' ')+' '+(c.desc||'')+' '+(c.who||'')+' '+pnames(c)+' '+(c.tags||[]).join(' ')+' '+(c.dept||'')+' '+(c.tipo||'')).toLowerCase().indexOf(q)>-1)&&(!fs||c.status===fs)&&(!ft||(c.tags||[]).indexOf(ft)>-1)&&(!fd||c.dept===fd)&&(!fp||c.tipo===fp)&&(!pfil||(c.people||[]).indexOf(pfil)>-1||(c.approvers||[]).indexOf(pfil)>-1)};var hit=hit0(c)||!!(c.main&&groupInfo(c.id).tasks.some(function(t){return !t.main&&hit0(t)}));
+    var hit0=function(c){return (!q||((c.title||'')+' '+(c.code||'')+' '+(c.oldCodes||[]).join(' ')+' '+(c.desc||'')+' '+(c.who||'')+' '+pnames(c)+' '+(c.tags||[]).join(' ')+' '+(c.dept||'')+' '+(c.tipo||'')).toLowerCase().indexOf(q)>-1)&&(!fs||c.status===fs)&&(!ft||(c.tags||[]).indexOf(ft)>-1)&&(!fd||c.dept===fd)&&(!fp||c.tipo===fp)&&(!pfil||(c.people||[]).indexOf(pfil)>-1||(c.approvers||[]).indexOf(pfil)>-1)};var hit=hit0(c)||!!(c.main&&ownTasks(c.id).some(hit0));
     if(!hit&&(q||fs||ft||fd||fp||pfil))el.classList.add('fhid');else if(!hit)el.classList.add('dim');
     if(RS&&!RS[c.id])el.classList.add('fhid');
     if(CM[c.id]){el.classList.add('stack','dim');el.classList.remove('dim','sel')}
@@ -936,11 +939,11 @@ function openPanel(id){
    +'<input type="text" id="p-tn" placeholder="Novo tipo de tarefa e Enter" aria-label="Novo tipo de tarefa" style="margin-top:6px">'
    +(c.main?'':'<label>Briefing (link do arquivo)</label><input type="text" id="p-bf" placeholder="Cole o link do briefing" value="'+esc(c.briefing)+'">')
    +(c.main?'':'<label>Pasta do Google Drive (link)</label><input type="text" id="p-dr" placeholder="Cole o link da pasta" value="'+esc(c.drive)+'">')
-   +roleBlock(c,'people',c.main?'Responsável pela demanda':'Responsável pela tarefa')+(c.main?'':dispBlock(c))+roleBlock(c,'approvers','Quem aprova a tarefa')
+   +roleBlock(c,'people',c.main?'Responsável pela demanda':'Responsável pela tarefa')+dispBlock(c)+roleBlock(c,'approvers','Quem aprova a tarefa')
    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label>Data de início</label><input type="date" id="p-b"'+dis+' value="'+esc(dv.start)+'"></div><div><label>Data final</label><input type="date" id="p-u"'+dis+' min="'+esc(dv.start||'')+'" value="'+esc(dv.due)+'"></div></div>'
    +(c.main?'':'<label>Checklist</label>'+ck+'<input type="text" id="p-n" placeholder="Novo item e Enter">')
    +'<label>Status</label><select id="p-s">'+opts+'</select>'
-   +(c.main&&c.code?'<label>Rastreio</label><div id="p-tr" class="trk">'+trackHtml(c)+'</div>':'')+'<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="p-x">Fechar</button>'+'<button class="btn" id="p-del" style="color:var(--warn)">Excluir card</button></div>';
+   +'<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="p-x">Fechar</button>'+'<button class="btn" id="p-del" style="color:var(--warn)">Excluir card</button></div>';
   panel.classList.add('on');document.body.classList.add('ed');renderCards();
   var up=function(){pushOnce();c.title=$('p-t').value;c.desc=$('p-d').value;c.status=$('p-s').value;if(!$('p-b').disabled){var sb=$('p-b').value;$('p-u').min=sb||'';if(sb&&$('p-u').value&&$('p-u').value<sb)$('p-u').value=sb;c.due=$('p-u').value;c.start=sb}c.main=$('p-m').checked?1:0;var ap=$('p-ap');if(ap){var na=ap.checked?1:0;if(na!==(c.appr?1:0)){c.appr=na;c.apprAt=na?todayS():'';if(na){c.preSt=c.status;c.status='approved'}else c.status=c.preSt||'todo';$('p-s').value=c.status}}if(!c.main&&(c.dept||'')!==$('p-dp').value)c.ovD=1;c.dept=$('p-dp').value;c.tipo=$('p-tp').value;if($('p-bf')){c.briefing=$('p-bf').value.trim();c.drive=$('p-dr').value.trim()}save();renderCards()};
   ['p-t','p-d','p-s','p-dp','p-tp','p-bf','p-dr','p-b','p-u','p-m'].forEach(function(i){if($(i))$(i).addEventListener('input',up)});
