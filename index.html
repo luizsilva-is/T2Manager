@@ -924,7 +924,7 @@ window.addEventListener('keydown',function(ev){
 /* panel */
 vp.addEventListener('dblclick',function(ev){var he=ev.target.closest('.hit');if(he){push();var eid=he.dataset.e;S.edges=S.edges.filter(function(x){return x.id!==eid});selEdge=null;save();renderCards();return}var cd=ev.target.closest('.card');if(cd&&!ev.target.classList.contains('h')&&(canDem()||!get(cd.dataset.id).main))openPanel(cd.dataset.id)});
 function autoSt(c,un){if(c.main||!c.checks||!c.checks.length)return;var n=c.checks.filter(function(x){return x.d}).length;if(n===c.checks.length)c.status='done';else if(n>0)c.status='doing';else if(un)c.status='todo'}
-function closePanel(){panelPick=null;panel.classList.remove('on');document.body.classList.remove('ed');panel.innerHTML=''}
+function closePanel(){panel.style.zIndex='';panelPick=null;panel.classList.remove('on');document.body.classList.remove('ed');panel.innerHTML=''}
 function openPanel(id){
   syncInherit();pdirty=false;sel=id;ms={};ms[id]=1;selEdge=null;var c=get(id);if(!c)return;
   var dv=c.main?derive(c):c,dis=c.main?' disabled title="Calculada pelas tarefas ligadas"':(canDem()?'':' disabled title="Só Produtor, Diretor e Head editam as datas"');
@@ -1802,7 +1802,7 @@ function gxOpen(){
    +'<label class="fm" for="gxp">Pessoa</label><select id="gxp">'+po+'</select>'
    +'<button type="button" class="btn" id="gxf" aria-pressed="'+gxFree+'" title="Mostrar pessoas livres e ocupadas de acordo com as demandas">Pessoas livres</button><label class="fm" for="gxtp">Tipo</label><select id="gxtp"><option value="">Todos os tipos</option>'+allTipos().map(function(t){return'<option value="'+esc(t[0])+'"'+(gxTipo===t[0]?' selected':'')+'>'+esc(t[0])+'</option>'}).join('')+'</select>'
    +'<span class="seg" role="group" aria-label="Escala"><button type="button" data-z="dia">Dia</button><button type="button" data-z="semana">Semana</button><button type="button" data-z="mes">Mês</button><button type="button" data-z="ano">Ano</button></span>'
-   +'<button type="button" class="btn" id="gxt">Hoje</button><span class="sp"></span><span class="fm">Arraste as barras para mudar as datas. Arraste na linha cinza de uma demanda para criar uma tarefa, ou use o +. Esc fecha</span><button type="button" class="btn" id="gxx">Fechar</button><button type="button" class="btn gxxx" title="Fechar" aria-label="Fechar o Gantt completo" style="padding:6px 9px;line-height:0"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="gxw"><div id="gxc"></div></div></div>';
+   +'<button type="button" class="btn" id="gxt">Hoje</button><span class="sp"></span><span class="fm">Arraste as barras para mudar as datas. Arraste na linha cinza de uma demanda para criar uma tarefa, ou use o +. Clique no nome ou dê duplo clique na barra para ver as propriedades; duplo clique no nome vai ao card. Esc fecha</span><button type="button" class="btn" id="gxx">Fechar</button><button type="button" class="btn gxxx" title="Fechar" aria-label="Fechar o Gantt completo" style="padding:6px 9px;line-height:0"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="gxw"><div id="gxc"></div></div></div>';
   $('gxs').value=gxScope;gxRender();syncGxTb();gxEl.querySelector('.gxbox').focus();
 }
 function gxClose(){gxEl.hidden=true;gxEl.innerHTML=''}
@@ -1822,8 +1822,11 @@ gxEl.addEventListener('click',function(ev){
   var ff=t.closest('#gxf');if(ff){gxFree=!gxFree;ff.setAttribute('aria-pressed',gxFree);gxAuto=true;gxRender();return}
   var cv=t.closest('[data-cv]');if(cv){var k=cv.dataset.cv;gxCol[k]=!gxCol[k];gxRender();return}
   var lf=t.closest('.gxl[data-f]');
-  if(lf){var c=get(lf.dataset.f);if(!c)return;gxClose();var r=vp.getBoundingClientRect();view.x=r.width/2-(c.x+W/2)*view.k;view.y=r.height/2-(c.y+40)*view.k;applyView();selectOnly(c.id)}
+  if(lf){var c=get(lf.dataset.f);if(!c)return;var nw=Date.now();if(gxLast.id===c.id&&nw-gxLast.t<450){gxLast={id:'',t:0};gxClose();var r=vp.getBoundingClientRect();view.x=r.width/2-(c.x+W/2)*view.k;view.y=r.height/2-(c.y+40)*view.k;applyView();selectOnly(c.id);return}gxLast={id:c.id,t:nw};gxProps(c.id)}
 });
+var gxLast={id:'',t:0};
+function gxProps(id){var c=get(id);if(!c||(c.main&&!canDem()))return;openPanel(id);panel.style.zIndex='80'}
+
 gxEl.addEventListener('change',function(ev){
   if(ev.target.id==='gxs'){gxScope=ev.target.value;gxAuto=true;gxRender()}
   else if(ev.target.id==='gxp'){gxP=ev.target.value;gxAuto=true;gxRender()}
@@ -1869,6 +1872,7 @@ gxEl.addEventListener('pointerdown',function(ev){
     var r=tk.getBoundingClientRect(),d=Math.max(0,Math.floor((ev.clientX-r.left)/ppd));ev.preventDefault();push();c0.start=c0.due=addDays(s0,d);save();renderCards();return;
   }
   var c=get(bar.dataset.c);if(!c)return;ev.preventDefault();ev.stopPropagation();
+  var nw=Date.now();if(gxLast.id===c.id&&nw-gxLast.t<450){gxLast={id:'',t:0};gxProps(c.id);return}gxLast={id:c.id,t:nw};
   var isD=bar.dataset.k==='d',h=ev.target.dataset.h||'m',A,B,tasks=[];if(isD&&h!=='m')return;
   if(isD){var dv=derive(c);A=dv.start||dv.due;B=dv.due||dv.start;tasks=groupInfo(c.id).tasks.filter(function(t){return !t.main&&(t.start||t.due)})}
   else{A=c.start||c.due;B=c.due||c.start}
