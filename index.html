@@ -935,17 +935,16 @@ function openPanel(id){
    +(c.main?'<label><input type="checkbox" id="p-ap"'+(c.appr?' checked':'')+(!c.appr&&!allDone(c.id)?' disabled':'')+'> Demanda aprovada</label>':'')
    +'<label>Programas</label><div style="display:flex;gap:6px;flex-wrap:wrap">'+Object.keys(TAGS).map(function(k){var t=TAGS[k];return'<button type="button" class="tgb" data-k="'+k+'" aria-pressed="'+((c.tags||[]).indexOf(k)>-1)+'" style="--tc:'+t[1]+';--tf:'+t[2]+'">'+t[0]+'</button>'}).join('')+'</div>'
    +'<label>Departamento</label><select id="p-dp"><option value="">Sem departamento</option>'+DEPTS.map(function(d){return'<option value="'+d+'"'+(c.dept===d?' selected':'')+'>'+d+'</option>'}).join('')+'</select>'
-   +'<label>Tipo de tarefa</label><select id="p-tp"><option value="">Sem tipo</option>'+allTipos().map(function(t){return'<option value="'+t[0]+'"'+(c.tipo===t[0]?' selected':'')+'>'+tipoLabel(t[0])+'</option>'}).join('')+'</select>'
-   +'<input type="text" id="p-tn" placeholder="Novo tipo de tarefa e Enter" aria-label="Novo tipo de tarefa" style="margin-top:6px">'
+   +(c.main?'':'<label>Tipo de tarefa</label><select id="p-tp"><option value="">Sem tipo</option>'+allTipos().map(function(t){return'<option value="'+t[0]+'"'+(c.tipo===t[0]?' selected':'')+'>'+tipoLabel(t[0])+'</option>'}).join('')+'</select>'+'<input type="text" id="p-tn" placeholder="Novo tipo de tarefa e Enter" aria-label="Novo tipo de tarefa" style="margin-top:6px">')
    +(c.main?'':'<label>Briefing (link do arquivo)</label><input type="text" id="p-bf" placeholder="Cole o link do briefing" value="'+esc(c.briefing)+'">')
    +(c.main?'':'<label>Pasta do Google Drive (link)</label><input type="text" id="p-dr" placeholder="Cole o link da pasta" value="'+esc(c.drive)+'">')
-   +roleBlock(c,'people',c.main?'Responsável pela demanda':'Responsável pela tarefa')+dispBlock(c)+roleBlock(c,'approvers','Quem aprova a tarefa')
    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label>Data de início</label><input type="date" id="p-b"'+dis+' value="'+esc(dv.start)+'"></div><div><label>Data final</label><input type="date" id="p-u"'+dis+' min="'+esc(dv.start||'')+'" value="'+esc(dv.due)+'"></div></div>'
+   +roleBlock(c,'people',c.main?'Responsável pela demanda':'Responsável pela tarefa')+dispBlock(c)+roleBlock(c,'approvers','Quem aprova a tarefa')
    +(c.main?'':'<label>Checklist</label>'+ck+'<input type="text" id="p-n" placeholder="Novo item e Enter">')
    +'<label>Status</label><select id="p-s">'+opts+'</select>'
    +'<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="p-x">Fechar</button>'+'<button class="btn" id="p-del" style="color:var(--warn)">Excluir card</button></div>';
   panel.classList.add('on');document.body.classList.add('ed');renderCards();
-  var up=function(){pushOnce();c.title=$('p-t').value;c.desc=$('p-d').value;c.status=$('p-s').value;if(!$('p-b').disabled){var sb=$('p-b').value;$('p-u').min=sb||'';if(sb&&$('p-u').value&&$('p-u').value<sb)$('p-u').value=sb;c.due=$('p-u').value;c.start=sb}c.main=$('p-m').checked?1:0;var ap=$('p-ap');if(ap){var na=ap.checked?1:0;if(na!==(c.appr?1:0)){c.appr=na;c.apprAt=na?todayS():'';if(na){c.preSt=c.status;c.status='approved'}else c.status=c.preSt||'todo';$('p-s').value=c.status}}if(!c.main&&(c.dept||'')!==$('p-dp').value)c.ovD=1;c.dept=$('p-dp').value;c.tipo=$('p-tp').value;if($('p-bf')){c.briefing=$('p-bf').value.trim();c.drive=$('p-dr').value.trim()}save();renderCards()};
+  var up=function(){pushOnce();c.title=$('p-t').value;c.desc=$('p-d').value;c.status=$('p-s').value;if(!$('p-b').disabled){var sb=$('p-b').value;$('p-u').min=sb||'';if(sb&&$('p-u').value&&$('p-u').value<sb)$('p-u').value=sb;c.due=$('p-u').value;c.start=sb}c.main=$('p-m').checked?1:0;var ap=$('p-ap');if(ap){var na=ap.checked?1:0;if(na!==(c.appr?1:0)){c.appr=na;c.apprAt=na?todayS():'';if(na){c.preSt=c.status;c.status='approved'}else c.status=c.preSt||'todo';$('p-s').value=c.status}}if(!c.main&&(c.dept||'')!==$('p-dp').value)c.ovD=1;c.dept=$('p-dp').value;if($('p-tp'))c.tipo=$('p-tp').value;if($('p-bf')){c.briefing=$('p-bf').value.trim();c.drive=$('p-dr').value.trim()}save();renderCards()};
   ['p-t','p-d','p-s','p-dp','p-tp','p-bf','p-dr','p-b','p-u','p-m'].forEach(function(i){if($(i))$(i).addEventListener('input',up)});
   ['p-tp','p-b','p-u','p-s'].forEach(function(i){if($(i))$(i).addEventListener('change',function(){var d=$('p-disp');if(d)d.outerHTML=dispBlock(get(id))})});
   if($('p-ap'))$('p-ap').addEventListener('input',up);
@@ -956,7 +955,7 @@ function openPanel(id){
   panel.querySelectorAll('[data-i]').forEach(function(n){n.addEventListener('change',function(){push();c.checks[n.dataset.i].d=n.checked?1:0;autoSt(c,true);save();openPanel(id)})});
   panel.querySelectorAll('[data-t]').forEach(function(n){n.addEventListener('input',function(){pushOnce();c.checks[n.dataset.t].t=n.value;save()})});
   panel.querySelectorAll('[data-r]').forEach(function(n){n.addEventListener('click',function(){push();c.checks.splice(n.dataset.r,1);save();openPanel(id)})});
-  $('p-tn').addEventListener('keydown',function(ev){if(ev.key==='Enter'&&this.value.trim()){ev.preventDefault();push();c.tipo=addTipo(this.value);save();openPanel(id)}});
+  $('p-tn')&&$('p-tn').addEventListener('keydown',function(ev){if(ev.key==='Enter'&&this.value.trim()){ev.preventDefault();push();c.tipo=addTipo(this.value);save();openPanel(id)}});
   if($('p-n'))$('p-n').addEventListener('keydown',function(ev){if(ev.key==='Enter'&&this.value.trim()){push();c.checks.push({t:this.value.trim(),d:0});autoSt(c);save();openPanel(id)}});
   $('p-x').onclick=function(){sel=null;ms={};closePanel();renderCards()};
   $('p-del').onclick=function(){push();S.cards=S.cards.filter(function(x){return x.id!==id});S.edges=S.edges.filter(function(e){return e.a!==id&&e.b!==id});sel=null;ms={};save();closePanel();renderCards()};
@@ -976,8 +975,6 @@ function renderNd(){
    +'<label class="rl" for="nds">Descrição</label><textarea id="nds">'+esc(d)+'</textarea>'
    +'<label class="rl">Programas</label><div style="display:flex;gap:6px;flex-wrap:wrap">'+Object.keys(TAGS).map(function(k){var g=TAGS[k];return'<button type="button" class="tgb" data-nk="'+k+'" aria-pressed="'+(ndTags.indexOf(k)>-1)+'" style="--tc:'+g[1]+';--tf:'+g[2]+'">'+g[0]+'</button>'}).join('')+'</div>'
    +'<label class="rl" for="ndp">Departamento</label><select id="ndp"><option value="">Sem departamento</option>'+DEPTS.map(function(x){return'<option value="'+x+'"'+(dp===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select>'
-   +'<label class="rl" for="ndt">Tipo de tarefa</label><select id="ndt"><option value="">Sem tipo</option>'+allTipos().map(function(x){return'<option value="'+x[0]+'"'+(tp===x[0]?' selected':'')+'>'+tipoLabel(x[0])+'</option>'}).join('')+'</select>'
-   +'<input type="text" id="ndtn" placeholder="Ou digite um novo tipo" aria-label="Novo tipo de tarefa" style="margin-top:6px" value="'+esc(v('ndtn'))+'">'
    +'<label class="rl" for="ndr">Responsável pela demanda</label><select id="ndr"><option value="">Sem responsável</option>'+sortedPeople().map(function(p){return'<option value="'+p.id+'"'+(rp===p.id?' selected':'')+'>'+esc(pLabel(p))+'</option>'}).join('')+'</select>'
    +'<div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="btn pri" id="ncr">Criar demanda</button><button type="button" class="btn" id="ncn">Cancelar</button></div></div>';
 }
@@ -987,8 +984,8 @@ function createNd(){
   var t=$('nt').value.trim();
   if(!t){ndErr='Digite o título da demanda.';renderNd();$('nt').focus();return}
   var r=vp.getBoundingClientRect(),p=toWorld(r.left+r.width/2-115,r.top+r.height/2-30);
-  var c={id:uid(),x:Math.round(p.x),y:Math.round(p.y),main:1,title:t,desc:$('nds').value,status:'todo',who:'',due:'',checks:[],tags:ndTags.slice(),dept:$('ndp').value,tipo:$('ndt').value,people:$('ndr').value?[$('ndr').value]:[]};
-  push();var tn=$('ndtn').value.trim();if(tn)c.tipo=addTipo(tn);S.cards.push(c);save();closeNd();renderCards();setSel([c.id]);
+  var c={id:uid(),x:Math.round(p.x),y:Math.round(p.y),main:1,title:t,desc:$('nds').value,status:'todo',who:'',due:'',checks:[],tags:ndTags.slice(),dept:$('ndp').value,tipo:'',people:$('ndr').value?[$('ndr').value]:[]};
+  push();S.cards.push(c);save();closeNd();renderCards();setSel([c.id]);
 }
 $('nd').addEventListener('click',function(ev){
   var t=ev.target;
