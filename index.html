@@ -1038,13 +1038,15 @@ function orgMonth(){
     lanes.push({label:'Sem demanda',sub:orphans.length+(orphans.length===1?' tarefa':' tarefas'),x:x-30,w:W+60,y:Y0-70,h:cy-Y0+100});
   }
   var mh=0;lanes.forEach(function(l){mh=Math.max(mh,l.h)});lanes.forEach(function(l){l.h=mh});
-  S.lanes=lanes;save();renderCards();$('fit').onclick();
+  var r0=vp.getBoundingClientRect(),tl=toWorld(r0.left+90,r0.top+80),mnx=1e9;lanes.forEach(function(l){mnx=Math.min(mnx,l.x)});var sx=Math.round(tl.x-mnx),sy=Math.round(tl.y-(Y0-70));lanes.forEach(function(l){l.x+=sx;l.y+=sy});S.cards.forEach(function(c){c.x+=sx;c.y+=sy});
+  S.lanes=lanes;save();renderCards();
 }
+var orgView=null;
 $('org').onclick=function(){
   if((S.lanes||[]).length){
-    push();var pp=S.prePos||{};S.cards.forEach(function(c){if(pp[c.id]){c.x=pp[c.id].x;c.y=pp[c.id].y}});S.lanes=[];delete S.prePos;save();renderCards();$('fit').onclick();return;
+    push();var pp=S.prePos||{};S.cards.forEach(function(c){if(pp[c.id]){c.x=pp[c.id].x;c.y=pp[c.id].y}});S.lanes=[];delete S.prePos;save();renderCards();if(orgView){view.x=orgView.x;view.y=orgView.y;view.k=orgView.k;orgView=null;applyView()}return;
   }
-  var snap={};S.cards.forEach(function(c){snap[c.id]={x:c.x,y:c.y}});S.prePos=snap;orgMonth();
+  var snap={};S.cards.forEach(function(c){snap[c.id]={x:c.x,y:c.y}});S.prePos=snap;orgView={x:view.x,y:view.y,k:view.k};orgMonth();
 };
 $('fit').onclick=function(){
   if(!S.cards.length){view={x:120,y:120,k:1};applyView();return}
