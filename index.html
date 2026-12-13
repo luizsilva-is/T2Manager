@@ -607,7 +607,7 @@ function wkDrag(ev,tk){
  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
 }
 gt.addEventListener('pointerdown',function(ev){
- var tk=ev.target.closest('.tk');if(!tk)return;
+ var tk=ev.target.closest('.tk');if(!tk||!canDem())return;
  if(tk.dataset.w){wkDrag(ev,tk);return}
  var c=get(tk.dataset.c),n=+tk.dataset.n,s=tk.dataset.s,D=86400000;if(!c||c.main||!n)return;
  var r=tk.getBoundingClientRect(),b=ev.target.closest('.tk b');
@@ -926,7 +926,7 @@ function autoSt(c,un){if(c.main||!c.checks||!c.checks.length)return;var n=c.chec
 function closePanel(){panelPick=null;panel.classList.remove('on');document.body.classList.remove('ed');panel.innerHTML=''}
 function openPanel(id){
   syncInherit();pdirty=false;sel=id;ms={};ms[id]=1;selEdge=null;var c=get(id);if(!c)return;
-  var dv=c.main?derive(c):c,dis=c.main?' disabled title="Calculada pelas tarefas ligadas"':'';
+  var dv=c.main?derive(c):c,dis=c.main?' disabled title="Calculada pelas tarefas ligadas"':(canDem()?'':' disabled title="Só Produtor, Diretor e Head editam as datas"');
   var opts=Object.keys(ST).map(function(k){return'<option value="'+k+'"'+(c.status===k?' selected':'')+'>'+ST[k][0]+'</option>'}).join('');
   var ck=c.checks.map(function(x,i){return'<div class="ck"><input type="checkbox" data-i="'+i+'"'+(x.d?' checked':'')+'><input type="text" data-t="'+i+'" value="'+esc(x.t)+'"><button class="x" data-r="'+i+'" aria-label="Remover item">×</button></div>'}).join('');
   panel.innerHTML='<div class="fh" id="p-hd"><div class="ft">Propriedades da tarefa</div><button type="button" class="x" id="p-hx" aria-label="Fechar" title="Fechar">×</button></div>'+(c.main&&c.code?ticketHead(c):'')+'<label>Título</label><input type="text" id="p-t" value="'+esc(c.title)+'">'
@@ -1860,7 +1860,7 @@ function gxDrag(ev,dk){
   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
 }
 gxEl.addEventListener('pointerdown',function(ev){
-  var box=$('gxc');if(!box)return;var D=86400000,ppd=+box.dataset.ppd,s0=box.dataset.s0;
+  var box=$('gxc');if(!box||!canDem())return;var D=86400000,ppd=+box.dataset.ppd,s0=box.dataset.s0;
   var bar=ev.target.closest('.gxb');
   if(!bar){
     var dk=ev.target.closest('.gxk[data-m]');if(dk){gxDrag(ev,dk);return}
